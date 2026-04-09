@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FocusFlow Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Weekly planning + deep work</p>
+          <h1>Build your timetable and stay locked in with Pomodoro sessions.</h1>
+          <p class="hero-copy">
+            Plan the week, track progress, and start focus sprints for any task
+            without leaving the page.
+          </p>
+        </div>
+        <div class="hero-badge">
+          <span>Today</span>
+          <strong id="todayLabel"></strong>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="panel planner-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-tag">Timetable</p>
+              <h2>Weekly task planner</h2>
+            </div>
+            <button id="clearCompletedBtn" class="ghost-button" type="button">
+              Clear completed
+            </button>
+          </div>
+
+          <form id="taskForm" class="task-form">
+            <label>
+              <span>Task name</span>
+              <input
+                id="taskName"
+                name="taskName"
+                type="text"
+                placeholder="Morning workout, math revision..."
+                required
+              />
+            </label>
+
+            <label>
+              <span>Start</span>
+              <input id="startTime" name="startTime" type="time" required />
+            </label>
+
+            <label>
+              <span>End</span>
+              <input id="endTime" name="endTime" type="time" required />
+            </label>
+
+            <label>
+              <span>Day</span>
+              <select id="daySelect" name="daySelect"></select>
+            </label>
+
+            <label class="notes-field">
+              <span>Notes</span>
+              <input
+                id="taskNotes"
+                name="taskNotes"
+                type="text"
+                placeholder="Keep it short and useful"
+              />
+            </label>
+
+            <button class="primary-button" type="submit">+ Add task</button>
+          </form>
+
+          <div class="filters">
+            <label>
+              <span>Filter day</span>
+              <select id="filterDay"></select>
+            </label>
+            <label>
+              <span>Filter status</span>
+              <select id="filterStatus">
+                <option value="all">All</option>
+                <option value="planned">Planned</option>
+                <option value="in-progress">In Progress</option>
+                <option value="done">Done</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Done</th>
+                  <th>Task</th>
+                  <th>Day</th>
+                  <th>Start</th>
+                  <th>End</th>
+                  <th>Status</th>
+                  <th>Notes</th>
+                  <th>Focus</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="taskTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <section class="panel battery-panel">
+            <div class="panel-heading compact">
+              <div>
+                <p class="section-tag">Progress Power</p>
+                <h2>Task battery</h2>
+              </div>
+            </div>
+
+            <div class="battery-card">
+              <div class="battery-meter" aria-label="Task completion battery">
+                <div class="battery-shell">
+                  <div id="batteryFill" class="battery-fill"></div>
+                  <div class="battery-gloss"></div>
+                </div>
+                <div class="battery-cap"></div>
+              </div>
+
+              <div class="battery-copy">
+                <strong id="batteryPercent">0%</strong>
+                <p id="batteryMessage">Start completing tasks to charge your day.</p>
+                <span id="batteryRatio">0 of 0 tasks completed</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel timer-panel">
+            <div class="panel-heading compact">
+              <div>
+                <p class="section-tag">Pomodoro</p>
+                <h2>Focus timer</h2>
+              </div>
+            </div>
+
+            <div class="timer-orb">
+              <p id="timerModeLabel">Focus session</p>
+              <strong id="timerDisplay">25:00</strong>
+              <span id="activeTaskLabel">No task selected</span>
+            </div>
+
+            <div class="timer-controls">
+              <button id="startTimerBtn" class="primary-button" type="button">
+                Start
+              </button>
+              <button id="pauseTimerBtn" class="ghost-button" type="button">
+                Pause
+              </button>
+              <button id="resetTimerBtn" class="ghost-button" type="button">
+                Reset
+              </button>
+            </div>
+
+            <div class="timer-presets">
+              <button class="preset-button active" type="button" data-mode="focus">
+                25 / 5
+              </button>
+              <button class="preset-button" type="button" data-mode="deep">
+                50 / 10
+              </button>
+              <button class="preset-button" type="button" data-mode="custom">
+                Custom
+              </button>
+            </div>
+
+            <div id="customTimerFields" class="custom-grid hidden">
+              <label>
+                <span>Focus min</span>
+                <input id="customFocus" type="number" min="1" max="120" value="30" />
+              </label>
+              <label>
+                <span>Break min</span>
+                <input id="customBreak" type="number" min="1" max="60" value="8" />
+              </label>
+            </div>
+
+            <div class="stats-grid">
+              <article>
+                <span>Total tasks</span>
+                <strong id="totalTasksStat">0</strong>
+              </article>
+              <article>
+                <span>Completed</span>
+                <strong id="completedTasksStat">0</strong>
+              </article>
+              <article>
+                <span>Focus rounds</span>
+                <strong id="focusRoundsStat">0</strong>
+              </article>
+            </div>
+          </section>
+
+          <section class="panel tips-panel">
+            <p class="section-tag">Workflow</p>
+            <h2>How to use it</h2>
+            <ul>
+              <li>Add tasks for each day and keep notes short.</li>
+              <li>Use the Focus button on a task before starting a Pomodoro.</li>
+              <li>Switch status as you work so the board stays honest.</li>
+            </ul>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
